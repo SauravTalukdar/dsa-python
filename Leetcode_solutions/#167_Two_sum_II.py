@@ -1,7 +1,9 @@
-# Problem: Two sum
-# Leetcode: #167
+# Problem: Two Sum II (sorted input)
+# LeetCode: #167
 # Difficulty: Medium
-# Approach 1: Using nested loops.  O(n^2) time, O(1) space
+# Approach 1: nested loops, check every pair. O(n^2) time, O(1) space
+# Approach 2: two pointers from both ends, move the one that fixes the sum. O(n) time, O(1) space
+# Pattern: sorted array + target sum → two pointers closing in
 
 '''
 Given a list of numbers sorted in ascending order and a target number,
@@ -57,9 +59,22 @@ def two_sum_II(nums,target):
     for i in range(len(nums)):
         for j in range(i+1,len(nums)):
             if nums[i] + nums[j] == target:
-                return [i+1,j+1]              
+                return [i+1,j+1] 
+
+#two - pointer approach
+def two_sum_II_2(nums,target):
+    left = 0
+    right = len(nums) - 1
+    while left < right:
+        total = nums[left] + nums[right]
+        if total == target:
+            return [left + 1,right + 1] # +1 because positions are 1-indexed
+        elif total < target:
+            left +=1 # too small: the left value can't work with anything, drop it,and increase the left pointer
+        elif total > target:
+           right -=1 # too big: the right value can't work with anything, drop it,and decrease the left pointer
 
 for i,t in enumerate(tests):
-    result = two_sum_II(**t['input'])
+    result = two_sum_II_2(**t['input'])
     print(i, "PASSED" if result == t['output'] else "FAILED")
 
