@@ -3,6 +3,8 @@
 # Difficulty: Medium
 # Approach 1: brute force, three loops, sort each triplet and skip repeats. O(n^3) time ,O(n) space
 # (first attempt used a list for duplicate checks, which made each check O(size of result)),now used a set with tuple to reduce it
+# Approach 2: sort, fix one number, then two pointers on the rest. O(n^2) time, O(1) extra space
+# Duplicates: skip a repeated fixed number, and skip repeated left values after a match
 '''
 Given an integer array nums, return all the triplets [nums[i], nums[j], nums[k]] 
 such that i != j, i != k, and j != k, and nums[i] + nums[j] + nums[k] == 0.
@@ -49,7 +51,8 @@ test4 = {
 
 tests = [test0,test1,test2,test3,test4]
 
-def threeSum(nums):
+#brute force 
+def threeSum_1(nums):
     seen = set()
     for i in range(len(nums)):
         for j in range(i+1,len(nums)):
@@ -59,11 +62,38 @@ def threeSum(nums):
                     seen.add(triplet)
     return [list(x) for x in seen]
 
+#two-pointer appraoch
+def threeSum_2(nums):
+    new_list = sorted(nums)
+    result = []
+    for i in range(len(new_list)):
+        if new_list[i] > 0:
+            break
+        if i > 0 and new_list[i] == new_list[i-1]:
+            continue
+        left = i+1
+        right = len(new_list) - 1
+        while left < right:
+            total = new_list[i] + new_list[left] + new_list[right]
+            if total < 0:
+                left +=1
+            elif total > 0:
+                right -= 1
+            else:
+                result.append([new_list[i], new_list[left], new_list[right]])
+                left += 1
+                while left < right and new_list[left] == new_list[left - 1]:
+                    left += 1  
+    return result                
+
 def same(a, b):
     return sorted(sorted(x) for x in a) == sorted(sorted(x) for x in b)
 
 for i, t in enumerate(tests):
-    result = threeSum(**t['input'])
+    result = threeSum_2(**t['input'])
+    print(i, "PASSED" if same(result, t['output']) else "FAILED")
+for i, t in enumerate(tests):
+    result = threeSum_1(**t['input'])
     print(i, "PASSED" if same(result, t['output']) else "FAILED")
                     
 
