@@ -62,28 +62,26 @@ def threeSum_1(nums):
                     seen.add(triplet)
     return [list(x) for x in seen]
 
-#two-pointer appraoch
+#two-pointer approach
 def threeSum_2(nums):
-    new_list = sorted(nums)
-    result = []
-    for i in range(len(new_list)):
-        if new_list[i] > 0:
-            break
-        if i > 0 and new_list[i] == new_list[i-1]:
+    result = [] #storing the triplets
+    nums.sort() #sorting the numbers so we can fix one value and do two_sum_2 on the rest
+    for i in range(len(nums)): #fix one number at a time
+        if i > 0 and nums[i] == nums[i-1]: #if the number before is same then skip it
             continue
         left = i+1
-        right = len(new_list) - 1
+        right = len(nums) - 1
         while left < right:
-            total = new_list[i] + new_list[left] + new_list[right]
+            total = nums[i] + nums[left] + nums[right]
             if total < 0:
                 left +=1
             elif total > 0:
                 right -= 1
-            else:
-                result.append([new_list[i], new_list[left], new_list[right]])
-                left += 1
-                while left < right and new_list[left] == new_list[left - 1]:
-                    left += 1  
+            else: #total == 0 means a match
+                result.append([nums[i], nums[left], nums[right]]) #add the triplet to the result
+                left += 1 #move the pointer
+                while left < right and nums[left] == nums[left - 1]: #same as the first skip but for the remaining numbers where we do our two_sum_2
+                    left += 1 # after a match, the next total will be too big or too small, so the branches above adjust right 
     return result                
 
 def same(a, b):
