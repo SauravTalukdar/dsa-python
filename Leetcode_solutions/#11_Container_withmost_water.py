@@ -1,8 +1,9 @@
 # Problem: Container With Most Water
 # LeetCode: #11
 # Difficulty: Medium
-# Approach 1: nested loops, calculate area for every pair. O(n^2) time, O(1) space
-
+# Approach 1: nested loops, calculate area for every pair. Time: O(n^2) | Space: O(1)
+# Approach 2: two pointers from both ends, always move the pointer at the shorter line. Time: O(n) | Space: O(1)
+# Why safe: the shorter line limits the area, so keeping it and shrinking the width can't give a better container.
 '''
 You are given a list of numbers called height. Each number represents the height of a vertical line,
 and the lines are placed at different positions along the x-axis, with equal spacing.
@@ -79,24 +80,48 @@ test9 =  {
     }
 tests = [test0,test1,test2,test3,test4,test5,test6,test7,test8,test9]
 
+#brute force
 def most_water(height):
-    best = 0
-    for i in range(len(height)):
-        for j in range(i+1,len(height)):
-            width = j - i
-            # print(f"width : {width}")
-            max_height = min(height[i],height[j])
-            # print(f"max_hight : {max_height}")
-            area = width * max_height
-            # print(f"area : {area}")
+    best = 0 # largest area found so far
+    for i in range(len(height)): # left line
+        for j in range(i+1,len(height)):  # right line, always to the right of i
+            width = j - i  # distance between the two lines
+            water_level = min(height[i],height[j]) # the shorter line limits the water
+            area = width * water_level
             if area > best:
-                best = area
-                # print(f"best : {best}")
+                best = area # keep the largest
     return best
 
+'''
+Two-pointer approach-
+Why moving the shorter pointer is safe:
+the area is width * (shorter line). If the left line is shorter, keeping it and moving r inward
+only shrinks the width, and the height can't exceed the left line. So every other container
+with this left line is worse or equal. Drop it and move l.
+Each pass moves one pointer, so the loop ends after about n steps.
+'''
+def most_water_2(height):
+    best = 0
+    l,r = 0,len(height) - 1  # start with the widest container
+    while l < r:
+        width = r - l  
+        water_level = min(height[l],height[r])  # the shorter line limits the water
+        area = width * water_level
+        if area > best:
+            best = area  # update on every pass, before moving
+        if height[l] < height[r]:
+            l +=1   # left is the limit: no container using it can do better, so drop it
+        elif height[r] <= height[l]:
+            r -= 1  # the right line is the limit (or they're equal, so either move is safe)
+    return best                          
+
 for i,t in enumerate(tests):
-    result = most_water(**t["input"])
+    result = most_water_2(**t["input"])
     print(i, "PASSED" if result == t["output"] else "FAILED")
+
+# Error log:
+# Bug: an if/elif chain where i did not have a branch for equal values left the pointers unmoved, so the loop never ended
+# Rule: every pass must move at least one pointer. Check each chain with "what if the two values are equal?"    
 
 
 
