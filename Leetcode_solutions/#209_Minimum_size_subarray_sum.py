@@ -1,0 +1,75 @@
+# Problem: Minimum Size Subarray Sum
+# LeetCode: #209
+# Difficulty: Medium
+# Approach 1: check every subarray. O(n^3) time (the sum() inside is O(n))
+
+'''
+Given an array of positive integers nums and a positive integer target, 
+return the minimal length of a subarray whose sum is greater than or equal to target. 
+If there is no such subarray, return 0 instead.
+Input: target = 7, nums = [2,3,1,2,4,3]
+Output: 2
+Explanation: The subarray [4,3] has the minimal length under the problem constraint.
+'''
+
+#test cases
+test0 = {
+        'input': {'nums': [2,3,1,2,4,3],
+        'target': 7,
+        },'output': 2
+    }
+test1 = {
+        'input': {'nums': [1,4,4],
+        'target': 4,
+        },'output': 1
+    }
+test2 = {
+        'input': {'nums': [1,5,6],
+        'target': 6,
+        },'output': 1
+    }
+test3 = {
+        'input': {'nums': [1,1,1,1,1,1,1,1],
+        'target': 11,
+        },'output': 0
+    }
+test4 = {
+        'input': {'nums': [],
+        'target': 5,
+        },'output': 0
+    }
+test5 = {
+        'input': {'nums': [5,1,1,1],
+        'target': 5,
+        },'output': 1
+    }
+test6 = {
+        'input': {'nums': [10,1,1] ,
+        'target': 10,
+        },'output': 1
+    }
+test7 = {
+        'input': {'nums': [1,1,6,1,1] ,
+        'target': 6,
+        },'output': 1
+    }
+
+tests = [test0,test1,test2,test3,test4,test5,test6,test7]
+
+def minSubArrayLen(nums,target):
+    best = 0
+    for i in range(len(nums)):
+        for j in range(i,len(nums)+1):
+            if sum(nums[i:j]) >= target:
+                print(f"best:{best}") 
+                a = nums[i:j]
+                print(f"a:{a}")
+                if best == 0:
+                    best = len(a)
+                else:
+                    best = min(best,len(a))     
+    return best
+
+for i,t in enumerate(tests):
+    result = minSubArrayLen(**t['input'])
+    print(i, "PASSED" if result == t["output"] else "FAILED")
