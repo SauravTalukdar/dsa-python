@@ -1,8 +1,15 @@
 # Problem: Permutation in String
 # LeetCode: #567
 # Difficulty: Medium
-# Approach 1: brute force over every window of length len(s1) using sorted
-# Help: none so far
+# Approach 1: check every window of length len(s1) by sorting. O(n * m log m) time (with one loop)
+# Help: none (brute force written in ~20 min)
+# Approach 2: Fixed-size Sliding Window + Frequency Dictionary. O(n + m) time and O(1) space
+# Help : 1. Maintaining the window: You understood adding the incoming character and removing the outgoing character. 
+# You needed a little guidance about when to shrink and how to handle zero-frequency keys.
+# 2. Checking the new window: This was your main difficulty. 
+#You initially checked the frequency dictionaries before shrinking the oversized window.
+#You struggled to understand why the updated window needed to be checked again.
+# 3. Window boundaries: You also needed help understanding why the window length had to be recalculated after moving i.
 
 '''
 Given two strings s1 and s2, return true if s2 contains a permutation of s1, or false otherwise.
@@ -72,16 +79,53 @@ tests = [test0,test1,test2,test3,test4,test5,test6,test7,test8]
 
 #brute force using sorted
 def checkInclusion(s1,s2):
-    for i in range(len(s2)):
-        for j in range(i,len(s2)):
-            length =  j - i + 1
-            if length == len(s1):
-                sub = s2[i:j + 1]
-                if sorted(sub) == sorted(s1):
-                    return True      
+    for i in range(len(s2) - len(s1) + 1):
+        if sorted(s2[i:i + len(s1)]) == sorted(s1):
+            return True
     return False
+    
+#sliding window    
+def checkInclusion2(s1, s2):
+    if len(s1) > len(s2):
+        return False
+
+    frequency_window = {}
+    frequency_s1 = {}
+    s1len = len(s1)
+
+    for letter in s1:
+        frequency_s1[letter] = frequency_s1.get(letter, 0) + 1
+
+    i = 0
+
+    for j in range(len(s2)):
+        frequency_window[s2[j]] = frequency_window.get(s2[j], 0) + 1
+
+        length = j - i + 1
+
+        if length > s1len:
+            frequency_window[s2[i]] -= 1
+
+            if frequency_window[s2[i]] == 0:
+                del frequency_window[s2[i]]
+
+            i += 1
+
+        if j - i + 1 == s1len:
+            if frequency_s1 == frequency_window:
+                return True
+
+    return False 
 
 for i, t in enumerate(tests):
     result = checkInclusion(**t["input"])
+    print(i, "PASSED" if result == t["output"] else "FAILED")   
+
+for i, t in enumerate(tests):
+    result = checkInclusion2(**t["input"])
     print(i, "PASSED" if result == t["output"] else "FAILED")                  
 
+
+    
+        
+              
